@@ -34,4 +34,4 @@ Report SDK issues in the repository for the language SDK you are using.
 
 ## License
 
-Apache-2.0. KmerHosting trademarks are not granted by the license.
+The KmerHosting SDKs are free software under the [Apache License 2.0](LICENSE). KmerHosting trademarks are not granted by the license.
