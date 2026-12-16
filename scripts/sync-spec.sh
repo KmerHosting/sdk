@@ -10,7 +10,9 @@
 #   typescript-sdk/openapi/openapi.json  python-sdk/openapi/openapi.json
 #   php-sdk/openapi/openapi.json         java-sdk/openapi/openapi.json
 #   docs/openapi.json
-# Missing clones are skipped with a notice. Commit and open the PR in each repo yourself.
+# In each language SDK, the operation table is regenerated from the copied spec with that repo's
+# scripts/sync-operations.py. Missing clones are skipped with a notice. Commit and open the PR in
+# each repo yourself.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,7 +24,7 @@ while [[ $# -gt 0 ]]; do
     --from-live) from_live=1 ;;
     --check) check=1 ;;
     --repos-dir) repos_dir="${2:?directory}"; shift ;;
-    -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -40,6 +42,15 @@ fi
 
 python3 -m json.tool "$source_spec" >/dev/null
 targets=(typescript-sdk/openapi/openapi.json python-sdk/openapi/openapi.json php-sdk/openapi/openapi.json java-sdk/openapi/openapi.json docs/openapi.json)
+# The operation table each language SDK generates from its spec copy (a case, for the bash 3 of macOS).
+table_of() {
+  case "$1" in
+    typescript-sdk) echo src/operations.ts ;;
+    python-sdk) echo src/kmerhosting/operations.json ;;
+    php-sdk) echo src/operations.json ;;
+    java-sdk) echo src/main/resources/com/kmerhosting/sdk/operations.json ;;
+  esac
+}
 status=0
 for target in "${targets[@]}"; do
   path="$repos_dir/$target"
@@ -55,6 +66,11 @@ for target in "${targets[@]}"; do
   else
     cp "$source_spec" "$path"
     echo "updated: $target"
+  fi
+  repo="${target%%/*}"
+  table="$(table_of "$repo")"
+  if [[ -n "$table" && $check -eq 0 && -f "$repos_dir/$repo/scripts/sync-operations.py" ]]; then
+    python3 -I "$repos_dir/$repo/scripts/sync-operations.py" "$path" "$repos_dir/$repo/$table"
   fi
 done
 exit $status
