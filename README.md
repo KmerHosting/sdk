@@ -35,7 +35,7 @@ maintained and released from its own repository.
 | Java | [KmerHosting/java-sdk](https://github.com/KmerHosting/java-sdk) | `com.kmerhosting:kmerhosting-sdk` |
 | Rust | [KmerHosting/rust-sdk](https://github.com/KmerHosting/rust-sdk) | `kmerhosting = { git = "https://github.com/KmerHosting/rust-sdk" }` |
 
-The [CLI](https://github.com/KmerHosting/cli-rust) and the [MCP server](https://github.com/KmerHosting/mcp-rust)
+The [CLI](https://github.com/KmerHosting/cli) and the [MCP server](https://github.com/KmerHosting/mcp)
 reach the same operations from a terminal and from AI assistants.
 
 ## Use
