@@ -1904,7 +1904,7 @@
           }
         ],
         "summary": "Create a temporary hosting panel link",
-        "description": "Requires the `hosting:panel:access` scope and a unique `Idempotency-Key` header. For Free Hosting, successful panel or File Manager link creation records qualifying activity. An inactivity-suspended Free Hosting service can be automatically reactivated before its deletion deadline; other suspended or terminated services remain unavailable.",
+        "description": "Requires the `hosting:panel:access` scope and a unique `Idempotency-Key` header. Free Hosting is read-only through the API: its panel is opened from the KmerHosting Dashboard (403 free_plan_dashboard_only). Suspended or terminated services remain unavailable.",
         "requestBody": {
           "required": true,
           "content": {
@@ -13531,9 +13531,6 @@
                   },
                   "targetPort": {
                     "type": "integer"
-                  },
-                  "free": {
-                    "type": "boolean"
                   }
                 },
                 "additionalProperties": true,
