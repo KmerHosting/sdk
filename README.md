@@ -20,10 +20,10 @@
 
 ---
 
-Every SDK reaches every operation a customer can do in the KmerHosting Dashboard for their own
-account: account, support, billing, credit recharges and pending orders, Domains, Email Hosting,
-Shared Hosting, LXC and KVM servers, the partner, reseller and affiliate programs. Each one is
-maintained and released from its own repository.
+The SDKs manage the KmerHosting services you already have: domains, DNS, email, hosting, VPS,
+billing and support. Some actions stay in the Dashboard on purpose: account security, free plans,
+refund requests, payouts, referrals and partner agreements. Each SDK is maintained and released from
+its own repository.
 
 ## Languages
 
@@ -36,7 +36,7 @@ maintained and released from its own repository.
 | Rust | [KmerHosting/rust-sdk](https://github.com/KmerHosting/rust-sdk) | `kmerhosting = { git = "https://github.com/KmerHosting/rust-sdk" }` |
 
 The [CLI](https://github.com/KmerHosting/cli) and the [MCP server](https://github.com/KmerHosting/mcp)
-reach the same operations from a terminal and from AI assistants.
+reach the same API from a terminal and from AI assistants.
 
 ## Use
 
@@ -51,12 +51,15 @@ reach the same operations from a terminal and from AI assistants.
   credit; list credit recharges, retry a failed one (`retryOf`) or mark it abandoned.
 - **Safe retries:** changes carry an `Idempotency-Key`; `429`, `502`, `503` and `504` are retried with
   backoff.
+- **Limits:** an account on a free plan gets `403 free_plan_dashboard_only`, and free hosting or a
+  Free VPS can be read but not changed through the API. Some operations are capped per account and
+  answer `429 operation_quota_exceeded` once the cap is reached: try again later, not in a loop.
 
 ## API contract
 
 [`openapi/openapi.json`](openapi/openapi.json) is the canonical copy for the language SDKs and must
-match what <https://api.kmerhosting.com/openapi.json> serves. Each SDK generates its operation table
-from its copy with `scripts/sync-operations.py`.
+match what <https://api.kmerhosting.com/openapi.json> serves. It describes 231 operations. Each SDK
+generates its operation table from its copy with `scripts/sync-operations.py`.
 
 ```bash
 scripts/check-spec-drift.sh                   # fail (exit 1) if the live API differs from this repo's copy
