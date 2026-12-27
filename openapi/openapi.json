@@ -3,7 +3,7 @@
   "info": {
     "title": "KmerHosting API",
     "version": "v1",
-    "description": "KmerHosting API contract. Everything a customer can do in the KmerHosting Dashboard for their own account can be done here: account, support, billing and credit recharges, Domains, Email Hosting, Shared Hosting, LXC, the partner and reseller program and the affiliate program. Purchases and renewals are paid from account credit and need the `orders:write` scope; credit is added with a CamerPay or NotchPay recharge that the customer confirms on the payment page. Account security (password, two-step sign-in, sessions, API keys, account deletion) stays in the Dashboard. Public domain availability search remains unauthenticated on api.kmerhosting.com and is documented here with operation-level servers."
+    "description": "KmerHosting API. Manage the services you already have: domains and DNS, Email Hosting, Shared Hosting, VPS, billing and support. Purchases and renewals are paid from account credit, need the `orders:write` scope and are limited per day; credit is added with a CamerPay or NotchPay recharge that the customer confirms on the payment page. Some actions stay in the Dashboard on purpose: account security (password, two-step sign-in, sessions, API keys, account deletion), free plans, refund requests, payouts, referrals and partner agreements. Requests are rate limited and some operations are capped per account to keep the platform fair for every customer. Public domain availability search remains unauthenticated on api.kmerhosting.com and is documented here with operation-level servers."
   },
   "servers": [
     {
@@ -1765,7 +1765,7 @@
         "tags": [
           "Shared Hosting"
         ],
-        "summary": "Buy a hosting plan, paid from account credit",
+        "summary": "Buy a paid hosting plan for a domain you own, paid from account credit",
         "requestBody": {
           "required": true,
           "content": {
@@ -1779,6 +1779,12 @@
                   "primaryDomain": {
                     "type": "string"
                   },
+                  "domainMode": {
+                    "type": "string"
+                  },
+                  "includedDomainName": {
+                    "type": "string"
+                  },
                   "billingMonths": {
                     "type": "integer"
                   },
@@ -1787,12 +1793,14 @@
                   },
                   "promoCode": {
                     "type": "string"
+                  },
+                  "dnsWarningAcknowledged": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": true,
                 "required": [
-                  "planCode",
-                  "primaryDomain"
+                  "planCode"
                 ]
               }
             }
@@ -2588,7 +2596,7 @@
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
-        "summary": "Set LXC auto-renew",
+        "summary": "Set LXC auto-renew (not available for a Free VPS)",
         "description": "Requires the `lxc:subscription:write` scope and a unique `Idempotency-Key` header.",
         "requestBody": {
           "required": true,
@@ -4229,6 +4237,48 @@
         "operationId": "get_v1_account_lxc_offers"
       }
     },
+    "/v1/lxc/usage": {
+      "get": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Last saved usage of each VPS of the account: processor, memory, disk and traffic",
+        "description": "Requires the `lxc:read` scope.",
+        "x-kmerhosting-operation": "lxc.usage",
+        "x-kmerhosting-scope": "lxc:read",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "get_v1_lxc_usage"
+      }
+    },
     "/v1/notifications": {
       "get": {
         "tags": [
@@ -4606,75 +4656,6 @@
         "operationId": "get_v1_referral"
       }
     },
-    "/v1/referral/attach": {
-      "post": {
-        "tags": [
-          "Account"
-        ],
-        "summary": "Attach the account to a referral code",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "referralCode": {
-                    "type": "string"
-                  },
-                  "referralSub": {
-                    "type": "string"
-                  }
-                },
-                "additionalProperties": true,
-                "required": [
-                  "referralCode"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Requires the `account:write` scope and a unique `Idempotency-Key` header.",
-        "x-kmerhosting-operation": "referral.attach",
-        "x-kmerhosting-scope": "account:write",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "operationId": "post_v1_referral_attach"
-      }
-    },
     "/v1/support/tickets": {
       "get": {
         "tags": [
@@ -4987,83 +4968,6 @@
         "operationId": "post_v1_support_tickets_ticketId_close"
       }
     },
-    "/v1/support/tickets/{ticketId}/rating": {
-      "post": {
-        "tags": [
-          "Support"
-        ],
-        "summary": "Rate a closed support ticket",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "rating": {
-                    "type": "integer"
-                  },
-                  "comment": {
-                    "type": "string"
-                  }
-                },
-                "additionalProperties": true,
-                "required": [
-                  "rating"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Requires the `support:write` scope and a unique `Idempotency-Key` header.",
-        "x-kmerhosting-operation": "support.tickets.rate",
-        "x-kmerhosting-scope": "support:write",
-        "parameters": [
-          {
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "name": "ticketId"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "operationId": "post_v1_support_tickets_ticketId_rating"
-      }
-    },
     "/v1/support/attachments/{attachmentId}": {
       "get": {
         "tags": [
@@ -5284,7 +5188,7 @@
         "tags": [
           "Billing"
         ],
-        "summary": "List refund requests",
+        "summary": "List refund requests (made in the Dashboard: 30 days for Shared Hosting, 72 hours for a first paid VPS)",
         "description": "Requires the `billing:read` scope.",
         "x-kmerhosting-operation": "billing.refunds.list",
         "x-kmerhosting-scope": "billing:read",
@@ -5319,73 +5223,6 @@
           }
         },
         "operationId": "get_v1_billing_refunds"
-      },
-      "post": {
-        "tags": [
-          "Billing"
-        ],
-        "summary": "Request a refund of a billing document",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "documentId": {
-                    "type": "string"
-                  },
-                  "reason": {
-                    "type": "string"
-                  }
-                },
-                "additionalProperties": true,
-                "required": [
-                  "documentId"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Requires the `billing:write` scope and a unique `Idempotency-Key` header.",
-        "x-kmerhosting-operation": "billing.refunds.create",
-        "x-kmerhosting-scope": "billing:write",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "operationId": "post_v1_billing_refunds"
       }
     },
     "/v1/billing/renewals": {
@@ -5976,7 +5813,7 @@
         "tags": [
           "Billing"
         ],
-        "summary": "Check a promo code against an amount",
+        "summary": "Check a promo code against an amount and a billing period",
         "requestBody": {
           "required": true,
           "content": {
@@ -5991,6 +5828,9 @@
                     "type": "string"
                   },
                   "amountMicros": {
+                    "type": "integer"
+                  },
+                  "months": {
                     "type": "integer"
                   }
                 },
@@ -12511,7 +12351,7 @@
         "tags": [
           "Shared Hosting"
         ],
-        "summary": "Buy a Reseller Hosting plan, paid from account credit",
+        "summary": "Buy a Reseller Hosting plan for a domain you own, paid from account credit",
         "requestBody": {
           "required": true,
           "content": {
@@ -12534,7 +12374,8 @@
                 },
                 "additionalProperties": true,
                 "required": [
-                  "planCode"
+                  "planCode",
+                  "primaryDomain"
                 ]
               }
             }
@@ -12695,65 +12536,6 @@
           }
         },
         "operationId": "get_v1_partner_status"
-      }
-    },
-    "/v1/partner/activate": {
-      "post": {
-        "tags": [
-          "Partner and Reseller"
-        ],
-        "summary": "Activate the partner account once the agreement is signed",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "description": "Requires the `orders:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
-        "x-kmerhosting-operation": "partner.activate",
-        "x-kmerhosting-scope": "orders:write",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "operationId": "post_v1_partner_activate"
       }
     },
     "/v1/partner/agreements": {
@@ -14164,70 +13946,6 @@
           }
         },
         "operationId": "get_v1_affiliate_payouts"
-      },
-      "post": {
-        "tags": [
-          "Affiliate"
-        ],
-        "summary": "Request a payout to a payout method set up in the dashboard",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "methodId": {
-                    "type": "string"
-                  }
-                },
-                "additionalProperties": true,
-                "required": [
-                  "methodId"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Requires the `affiliate:payouts:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
-        "x-kmerhosting-operation": "affiliate.payouts.request",
-        "x-kmerhosting-scope": "affiliate:payouts:write",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "operationId": "post_v1_affiliate_payouts"
       }
     },
     "/v1/lxc/instances/{serviceId}/domains": {
@@ -14235,7 +13953,7 @@
         "tags": [
           "LXC"
         ],
-        "summary": "Web domains routed to the VPS, the free subdomain limit and the IPv4 to point at",
+        "summary": "Web domains routed to the VPS and the IPv4 to point at",
         "description": "Requires the `lxc:read` scope.",
         "x-kmerhosting-operation": "lxc.domains.list",
         "x-kmerhosting-scope": "lxc:read",
@@ -14285,9 +14003,9 @@
         "tags": [
           "LXC"
         ],
-        "summary": "Route a domain, or a free KmerHosting subdomain (free: true), to a port of the VPS with HTTPS",
+        "summary": "Route a domain you own to a port of the VPS with HTTPS (KmerHosting subdomains are no longer offered)",
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -14296,14 +14014,14 @@
                   "domain": {
                     "type": "string"
                   },
-                  "free": {
-                    "type": "boolean"
-                  },
                   "targetPort": {
                     "type": "integer"
                   }
                 },
-                "additionalProperties": true
+                "additionalProperties": true,
+                "required": [
+                  "domain"
+                ]
               }
             }
           }
