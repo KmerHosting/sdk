@@ -58,7 +58,7 @@ reach the same API from a terminal and from AI assistants.
 ## API contract
 
 [`openapi/openapi.json`](openapi/openapi.json) is the canonical copy for the language SDKs and must
-match what <https://api.kmerhosting.com/openapi.json> serves. It describes 231 operations. Each SDK
+match what <https://api.kmerhosting.com/openapi.json> serves. It describes 240 operations. Each SDK
 generates its operation table from its copy with `scripts/sync-operations.py`.
 
 ```bash

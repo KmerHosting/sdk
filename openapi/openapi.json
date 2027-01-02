@@ -4718,6 +4718,12 @@
                   "recipient": {
                     "type": "string"
                   },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "serviceId": {
+                    "type": "string"
+                  },
                   "attachments": {
                     "type": "array"
                   }
@@ -4725,7 +4731,8 @@
                 "additionalProperties": true,
                 "required": [
                   "subject",
-                  "message"
+                  "message",
+                  "recipient"
                 ]
               }
             }
@@ -14580,6 +14587,565 @@
           }
         },
         "operationId": "post_v1_lxc_instances_serviceId_storage"
+      }
+    },
+    "/v1/lxc/instances/{serviceId}/backups": {
+      "get": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Backups of the VPS, their state and the next backup you can ask for",
+        "description": "Requires the `lxc:read` scope.",
+        "x-kmerhosting-operation": "lxc.backups.list",
+        "x-kmerhosting-scope": "lxc:read",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "get_v1_lxc_instances_serviceId_backups"
+      },
+      "post": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Ask for a backup now, once a day",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "description": "Requires the `lxc:snapshots:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
+        "x-kmerhosting-operation": "lxc.backups.run",
+        "x-kmerhosting-scope": "lxc:snapshots:write",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "post_v1_lxc_instances_serviceId_backups"
+      }
+    },
+    "/v1/lxc/instances/{serviceId}/backups/restore": {
+      "post": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Put the files of a backup back on the VPS, in place of the current ones",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "backupId": {
+                    "type": "string"
+                  },
+                  "hostname": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true,
+                "required": [
+                  "backupId",
+                  "hostname"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Requires the `lxc:reinstall` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
+        "x-kmerhosting-operation": "lxc.backups.restore",
+        "x-kmerhosting-scope": "lxc:reinstall",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "post_v1_lxc_instances_serviceId_backups_restore"
+      }
+    },
+    "/v1/lxc/instances/{serviceId}/backups/option": {
+      "get": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Price of daily backups for the rest of the period and at the renewal",
+        "description": "Requires the `lxc:read` scope.",
+        "x-kmerhosting-operation": "lxc.backups.quote",
+        "x-kmerhosting-scope": "lxc:read",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "get_v1_lxc_instances_serviceId_backups_option"
+      },
+      "post": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Turn on daily backups, paid from the account credit",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "description": "Requires the `orders:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header. The amount is taken from the account credit; a retry with the same `Idempotency-Key` never pays twice.",
+        "x-kmerhosting-operation": "lxc.backups.enable",
+        "x-kmerhosting-scope": "orders:write",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "post_v1_lxc_instances_serviceId_backups_option"
+      },
+      "delete": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Turn off daily backups at the end of the paid period",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "description": "Requires the `lxc:subscription:write` scope and a unique `Idempotency-Key` header.",
+        "x-kmerhosting-operation": "lxc.backups.disable",
+        "x-kmerhosting-scope": "lxc:subscription:write",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "delete_v1_lxc_instances_serviceId_backups_option"
+      }
+    },
+    "/v1/lxc/instances/{serviceId}/rescue": {
+      "get": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Whether the VPS is in rescue mode, and until when",
+        "description": "Requires the `lxc:read` scope.",
+        "x-kmerhosting-operation": "lxc.rescue.read",
+        "x-kmerhosting-scope": "lxc:read",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "get_v1_lxc_instances_serviceId_rescue"
+      },
+      "post": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Stop the VPS and start a temporary system with its disk, to repair it",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "description": "Requires the `lxc:power:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
+        "x-kmerhosting-operation": "lxc.rescue.start",
+        "x-kmerhosting-scope": "lxc:power:write",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "post_v1_lxc_instances_serviceId_rescue"
+      },
+      "delete": {
+        "tags": [
+          "LXC"
+        ],
+        "summary": "Leave rescue mode and start the VPS again",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "description": "Requires the `lxc:power:write` scope, which an API key may use only from its allowed IPv4 addresses and a unique `Idempotency-Key` header.",
+        "x-kmerhosting-operation": "lxc.rescue.leave",
+        "x-kmerhosting-scope": "lxc:power:write",
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "serviceId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "delete_v1_lxc_instances_serviceId_rescue"
       }
     },
     "/v1/lxc/instances/{serviceId}/ssh-keys": {
